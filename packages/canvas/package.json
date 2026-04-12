@@ -20,12 +20,12 @@
   "dependencies": {
     "@nextreport/schema": "workspace:*",
     "konva": "^9.3.18",
-    "react": "^18.3.1",
+    "react": "^19.2.5",
     "react-dom": "^18.3.1",
     "react-konva": "^18.2.10"
   },
   "devDependencies": {
-    "@types/react": "^18.3.12",
+    "@types/react": "^19.2.14",
     "@types/react-dom": "^18.3.1",
     "typescript": "^6.0.2"
   }
