@@ -63,7 +63,7 @@
     "zod-to-json-schema": "^3.24.0"
   },
   "optionalDependencies": {
-    "puppeteer": "^23.0.0"
+    "puppeteer": "^24.40.0"
   },
   "peerDependencies": {
     "zod": "^3.25.0"
