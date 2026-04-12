@@ -23,7 +23,7 @@
     "react": "latest",
     "react-dom": "latest",
     "zustand": "^5.0.0",
-    "immer": "^10.0.0",
+    "immer": "^11.1.4",
     "@nextreport/canvas": "workspace:*",
     "@nextreport/schema": "workspace:*",
     "@nextreport/engine-core": "workspace:*",
