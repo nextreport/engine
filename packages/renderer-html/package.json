@@ -33,7 +33,7 @@
   "dependencies": {
     "@nextreport/engine-core": "workspace:*",
     "@nextreport/schema": "workspace:*",
-    "bwip-js": "^4.9.0"
+    "bwip-js": "^4.9.2"
   },
   "devDependencies": {
     "@types/bwip-js": "^3.2.3",
