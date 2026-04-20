@@ -34,7 +34,7 @@
     "@nextreport/schema": "workspace:*",
     "@nextreport/engine-core": "workspace:*",
     "@nextreport/renderer-html": "workspace:*",
-    "puppeteer": "^24.40.0"
+    "puppeteer": "^24.42.0"
   },
   "devDependencies": {
     "@vitest/coverage-v8": "^4.1.4",
