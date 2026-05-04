@@ -59,13 +59,13 @@
     "url": "https://github.com/nextreport/engine/issues"
   },
   "dependencies": {
-    "zod": "^4.3.6"
+    "zod": "^4.4.3"
   },
   "optionalDependencies": {
     "puppeteer": "^24.40.0"
   },
   "peerDependencies": {
-    "zod": "^4.3.6"
+    "zod": "^4.4.3"
   },
   "devDependencies": {
     "@nextreport/schema": "workspace:*",
