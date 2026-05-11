@@ -73,6 +73,6 @@
     "@nextreport/renderer-html": "workspace:*",
     "@nextreport/renderer-pdf": "workspace:*",
     "tsup": "^8.0.0",
-    "typescript": "^6.0.2"
+    "typescript": "^6.0.3"
   }
 }
