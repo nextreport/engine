@@ -1,6 +1,10 @@
+'use client'
+
 import Link from 'next/link'
+import { useI18n } from './i18n'
 
 export default function Home() {
+  const { t } = useI18n()
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 to-blue-50/30 flex flex-col">
       {/* Top nav */}
@@ -27,18 +31,17 @@ export default function Home() {
       <main className="flex-1 flex flex-col items-center justify-center px-6 py-20 text-center">
         <div className="inline-flex items-center gap-1.5 bg-blue-50 text-blue-600 text-xs font-semibold px-3 py-1 rounded-full mb-6 border border-blue-100">
           <span className="w-1.5 h-1.5 bg-blue-400 rounded-full" />
-          Modern API-first reporting engine
+          {t('modernEngine')}
         </div>
 
         <h1 className="text-4xl sm:text-5xl font-bold text-gray-900 mb-4 leading-tight tracking-tight">
-          Build beautiful reports,
+          {t('heroLine1')}
           <br />
-          <span className="text-blue-500">visually.</span>
+          <span className="text-blue-500">{t('heroLine2')}</span>
         </h1>
 
         <p className="text-lg text-gray-500 mb-10 max-w-md leading-relaxed">
-          Design, preview, and export pixel-perfect reports with a visual designer and flexible data
-          bindings.
+          {t('heroDescription')}
         </p>
 
         {/* Primary CTA */}
@@ -55,15 +58,15 @@ export default function Home() {
           >
             <path strokeLinecap="round" strokeLinejoin="round" d="M12 4v16m8-8H4" />
           </svg>
-          Create New Report
+          {t('createReport')}
         </Link>
 
-        <p className="text-xs text-gray-400 mb-16">3-step wizard · no sign-up required</p>
+        <p className="text-xs text-gray-400 mb-16">{t('wizardHint')}</p>
 
         {/* Quick links */}
         <div className="w-full max-w-2xl">
           <p className="text-xs text-gray-400 font-semibold uppercase tracking-wider mb-4">
-            Quick links
+            {t('quickLinks')}
           </p>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <a
@@ -73,9 +76,9 @@ export default function Home() {
               <span className="text-xl">✏️</span>
               <div>
                 <div className="text-sm font-semibold text-gray-700 group-hover:text-blue-600 transition-colors">
-                  Designer
+                  {t('designer')}
                 </div>
-                <div className="text-xs text-gray-400">Blank canvas</div>
+                <div className="text-xs text-gray-400">{t('blankCanvas')}</div>
               </div>
             </a>
 
@@ -86,9 +89,9 @@ export default function Home() {
               <span className="text-xl">🧾</span>
               <div>
                 <div className="text-sm font-semibold text-gray-700 group-hover:text-blue-600 transition-colors">
-                  Invoice Designer
+                  {t('invoiceDesigner')}
                 </div>
-                <div className="text-xs text-gray-400">invoice-v1 template</div>
+                <div className="text-xs text-gray-400">{t('invoiceTemplate')}</div>
               </div>
             </a>
 
@@ -99,9 +102,9 @@ export default function Home() {
               <span className="text-xl">👁️</span>
               <div>
                 <div className="text-sm font-semibold text-gray-700 group-hover:text-blue-600 transition-colors">
-                  Invoice Viewer
+                  {t('invoiceViewer')}
                 </div>
-                <div className="text-xs text-gray-400">invoice-v1 template</div>
+                <div className="text-xs text-gray-400">{t('invoiceTemplate')}</div>
               </div>
             </a>
           </div>
@@ -110,14 +113,14 @@ export default function Home() {
         {/* API reference */}
         <div className="w-full max-w-2xl mt-10">
           <p className="text-xs text-gray-400 font-semibold uppercase tracking-wider mb-4">
-            API Endpoints
+            {t('apiEndpoints')}
           </p>
           <div className="bg-white rounded-xl border border-gray-200 divide-y divide-gray-100 overflow-hidden text-left">
             {[
-              { method: 'POST', path: '/api/render', desc: 'Render report to HTML or PDF' },
-              { method: 'POST', path: '/api/validate', desc: 'Validate report schema' },
-              { method: 'POST', path: '/api/preview', desc: 'Preview first page' },
-              { method: 'GET', path: '/api/templates/:id', desc: 'Load template + sample data' },
+              { method: 'POST', path: '/api/render', desc: t('renderDesc') },
+              { method: 'POST', path: '/api/validate', desc: t('validateDesc') },
+              { method: 'POST', path: '/api/preview', desc: t('previewDesc') },
+              { method: 'GET', path: '/api/templates/:id', desc: t('templateDesc') },
             ].map(({ method, path, desc }) => (
               <div key={path} className="flex items-center gap-3 px-4 py-3">
                 <span
@@ -137,7 +140,7 @@ export default function Home() {
       </main>
 
       <footer className="py-6 text-center text-xs text-gray-400 border-t border-gray-100">
-        NextReport Engine · built with Next.js &amp; Tailwind CSS
+        NextReport Engine · {t('footer')}
       </footer>
     </div>
   )

@@ -1,8 +1,10 @@
 'use client'
 import { useState, useEffect } from 'react'
 import { useDesignerStore } from '../store/index.js'
+import { useDesignerI18n } from '../i18n.js'
 
 export function PreviewPanel() {
+  const t = useDesignerI18n()
   const report = useDesignerStore((s) => s.report)
   const sampleData = useDesignerStore((s) => s.sampleData)
   const [html, setHtml] = useState<string>('')
@@ -22,11 +24,11 @@ export function PreviewPanel() {
         setHtml(output)
         setError(null)
       } catch (e) {
-        setError(e instanceof Error ? e.message : 'Render error')
+        setError(e instanceof Error ? e.message : t('renderError'))
       }
     }, 300) // debounce 300ms
     return () => clearTimeout(timer)
-  }, [report, sampleData])
+  }, [report, sampleData, t])
 
   return (
     <div
@@ -52,13 +54,13 @@ export function PreviewPanel() {
           flexShrink: 0,
         }}
       >
-        <span style={{ fontWeight: 600 }}>Live Preview</span>
+        <span style={{ fontWeight: 600 }}>{t('livePreview')}</span>
         {error && (
           <span style={{ color: '#ef4444', fontSize: 11 }} title={error}>
-            Error: {error.length > 60 ? error.slice(0, 60) + '…' : error}
+            {t('error')}: {error.length > 60 ? error.slice(0, 60) + '…' : error}
           </span>
         )}
-        {!error && html && <span style={{ color: '#4caf50', fontSize: 11 }}>Rendered</span>}
+        {!error && html && <span style={{ color: '#4caf50', fontSize: 11 }}>{t('rendered')}</span>}
       </div>
 
       {/* iframe content */}
@@ -67,7 +69,7 @@ export function PreviewPanel() {
           srcDoc={html}
           style={{ width: '100%', height: '100%', border: 'none' }}
           sandbox="allow-same-origin"
-          title="Report Preview"
+          title={t('reportPreview')}
         />
       </div>
     </div>

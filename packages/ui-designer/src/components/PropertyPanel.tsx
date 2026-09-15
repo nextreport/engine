@@ -1,6 +1,11 @@
 import React from 'react'
 import { useDesignerStore } from '../store/index.js'
 import type { TextComponent, ImageComponent, BarcodeComponent } from '@nextreport/schema'
+import { useDesignerI18n } from '../i18n.js'
+
+const COMPONENT_KEYS = { text: 'text', table: 'table', image: 'image', barcode: 'barcode' } as const
+const ALIGN_KEYS = { left: 'left', center: 'center', right: 'right' } as const
+const FIT_KEYS = { contain: 'contain', cover: 'cover', fill: 'fill' } as const
 
 const SECTION: React.CSSProperties = {
   padding: '12px 12px 8px',
@@ -50,6 +55,7 @@ const TOGGLE_BTN = (active: boolean): React.CSSProperties => ({
 })
 
 export function PropertyPanel() {
+  const t = useDesignerI18n()
   const report = useDesignerStore((s) => s.report)
   const selectedBandIndex = useDesignerStore((s) => s.selectedBandIndex)
   const selectedComponentIndex = useDesignerStore((s) => s.selectedComponentIndex)
@@ -70,7 +76,7 @@ export function PropertyPanel() {
           paddingTop: 24,
         }}
       >
-        Select a component to edit its properties
+        {t('selectComponent')}
       </div>
     )
   }
@@ -87,7 +93,7 @@ export function PropertyPanel() {
           paddingTop: 24,
         }}
       >
-        Component not found
+        {t('componentNotFound')}
       </div>
     )
   }
@@ -110,7 +116,7 @@ export function PropertyPanel() {
     <div>
       {/* Header */}
       <div style={SECTION}>
-        <div style={LABEL}>Properties</div>
+        <div style={LABEL}>{t('properties')}</div>
         <div
           style={{
             fontSize: 12,
@@ -119,7 +125,7 @@ export function PropertyPanel() {
             textTransform: 'capitalize',
           }}
         >
-          {component.type} Component
+          {t(COMPONENT_KEYS[component.type])} {t('component')}
         </div>
       </div>
 
@@ -129,21 +135,21 @@ export function PropertyPanel() {
           const tc = component as TextComponent
           return (
             <div style={SECTION}>
-              <div style={LABEL}>Content</div>
+              <div style={LABEL}>{t('content')}</div>
 
               <div style={FIELD_GROUP}>
-                <label style={FIELD_LABEL}>Expression</label>
+                <label style={FIELD_LABEL}>{t('expression')}</label>
                 <input
                   style={INPUT}
                   type="text"
                   value={tc.content}
                   onChange={(e) => handleProp('content', e.target.value)}
-                  placeholder="{{fieldName}} or plain text"
+                  placeholder={t('expressionPlaceholder')}
                 />
               </div>
 
               <div style={FIELD_GROUP}>
-                <label style={FIELD_LABEL}>Font Size</label>
+                <label style={FIELD_LABEL}>{t('fontSize')}</label>
                 <input
                   style={{ ...INPUT, width: 80 }}
                   type="number"
@@ -155,25 +161,25 @@ export function PropertyPanel() {
               </div>
 
               <div style={FIELD_GROUP}>
-                <label style={FIELD_LABEL}>Font Weight</label>
+                <label style={FIELD_LABEL}>{t('fontWeight')}</label>
                 <div style={{ display: 'flex', gap: 4 }}>
                   <button
                     style={TOGGLE_BTN(tc.fontWeight === 'normal')}
                     onClick={() => handleProp('fontWeight', 'normal')}
                   >
-                    Normal
+                    {t('normal')}
                   </button>
                   <button
                     style={TOGGLE_BTN(tc.fontWeight === 'bold')}
                     onClick={() => handleProp('fontWeight', 'bold')}
                   >
-                    Bold
+                    {t('bold')}
                   </button>
                 </div>
               </div>
 
               <div style={FIELD_GROUP}>
-                <label style={FIELD_LABEL}>Color</label>
+                <label style={FIELD_LABEL}>{t('color')}</label>
                 <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
                   <span
                     style={{
@@ -196,7 +202,7 @@ export function PropertyPanel() {
               </div>
 
               <div style={FIELD_GROUP}>
-                <label style={FIELD_LABEL}>Text Align</label>
+                <label style={FIELD_LABEL}>{t('textAlign')}</label>
                 <div style={{ display: 'flex', gap: 4 }}>
                   {(['left', 'center', 'right'] as const).map((align) => (
                     <button
@@ -204,7 +210,7 @@ export function PropertyPanel() {
                       style={TOGGLE_BTN(tc.textAlign === align)}
                       onClick={() => handleProp('textAlign', align)}
                     >
-                      {align.charAt(0).toUpperCase() + align.slice(1)}
+                      {t(ALIGN_KEYS[align])}
                     </button>
                   ))}
                 </div>
@@ -219,32 +225,32 @@ export function PropertyPanel() {
           const ic = component as ImageComponent
           return (
             <div style={SECTION}>
-              <div style={LABEL}>Image</div>
+              <div style={LABEL}>{t('image')}</div>
 
               <div style={FIELD_GROUP}>
-                <label style={FIELD_LABEL}>Source (URL or base64)</label>
+                <label style={FIELD_LABEL}>{t('source')}</label>
                 <input
                   style={INPUT}
                   type="text"
                   value={ic.src}
                   onChange={(e) => handleProp('src', e.target.value)}
-                  placeholder="https://... or {{companyLogo}}"
+                  placeholder={t('sourcePlaceholder')}
                 />
               </div>
 
               <div style={FIELD_GROUP}>
-                <label style={FIELD_LABEL}>Alt Text</label>
+                <label style={FIELD_LABEL}>{t('altText')}</label>
                 <input
                   style={INPUT}
                   type="text"
                   value={ic.alt}
                   onChange={(e) => handleProp('alt', e.target.value)}
-                  placeholder="Description"
+                  placeholder={t('description')}
                 />
               </div>
 
               <div style={FIELD_GROUP}>
-                <label style={FIELD_LABEL}>Object Fit</label>
+                <label style={FIELD_LABEL}>{t('objectFit')}</label>
                 <div style={{ display: 'flex', gap: 4 }}>
                   {(['contain', 'cover', 'fill'] as const).map((fit) => (
                     <button
@@ -252,7 +258,7 @@ export function PropertyPanel() {
                       style={TOGGLE_BTN(ic.objectFit === fit)}
                       onClick={() => handleProp('objectFit', fit)}
                     >
-                      {fit.charAt(0).toUpperCase() + fit.slice(1)}
+                      {t(FIT_KEYS[fit])}
                     </button>
                   ))}
                 </div>
@@ -267,21 +273,21 @@ export function PropertyPanel() {
           const bc = component as BarcodeComponent
           return (
             <div style={SECTION}>
-              <div style={LABEL}>Barcode</div>
+              <div style={LABEL}>{t('barcode')}</div>
 
               <div style={FIELD_GROUP}>
-                <label style={FIELD_LABEL}>Value</label>
+                <label style={FIELD_LABEL}>{t('value')}</label>
                 <input
                   style={INPUT}
                   type="text"
                   value={bc.value}
                   onChange={(e) => handleProp('value', e.target.value)}
-                  placeholder="{{orderId}} or static value"
+                  placeholder={t('valuePlaceholder')}
                 />
               </div>
 
               <div style={FIELD_GROUP}>
-                <label style={FIELD_LABEL}>Format</label>
+                <label style={FIELD_LABEL}>{t('format')}</label>
                 <div style={{ display: 'flex', gap: 4 }}>
                   <button
                     style={TOGGLE_BTN(bc.format === 'qr')}
@@ -299,7 +305,7 @@ export function PropertyPanel() {
               </div>
 
               <div style={FIELD_GROUP}>
-                <label style={FIELD_LABEL}>Color</label>
+                <label style={FIELD_LABEL}>{t('color')}</label>
                 <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
                   <span
                     style={{
@@ -326,7 +332,7 @@ export function PropertyPanel() {
 
       {/* Position */}
       <div style={SECTION}>
-        <div style={LABEL}>Position &amp; Size</div>
+        <div style={LABEL}>{t('positionSize')}</div>
         <div
           style={{
             display: 'grid',
