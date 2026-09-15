@@ -2,8 +2,10 @@
 import { useState, useEffect } from 'react'
 import { ReportViewer } from '@nextreport/ui-viewer'
 import type { Report } from '@nextreport/schema'
+import { useI18n } from '../i18n'
 
 export default function ViewerPage() {
+  const { locale, t } = useI18n()
   const [report, setReport] = useState<Report | null>(null)
   const [data, setData] = useState<Record<string, unknown>>({})
   const [error, setError] = useState<string | null>(null)
@@ -20,12 +22,12 @@ export default function ViewerPage() {
         if (r) setReport(JSON.parse(r) as Report)
         if (d) setData(JSON.parse(d) as Record<string, unknown>)
       } catch {
-        setError('Failed to load report from designer preview.')
+        setError(t('loadDesignerError'))
       }
     } else if (templateId) {
       fetch(`/api/templates/${templateId}`)
         .then((r) => {
-          if (!r.ok) throw new Error(`Template "${templateId}" not found`)
+          if (!r.ok) throw new Error(`${t('templateNotFound')}: "${templateId}"`)
           return r.json()
         })
         .then(
@@ -44,25 +46,25 @@ export default function ViewerPage() {
           setError(String(err))
         })
     } else {
-      setError('No report source specified. Use ?template=invoice-v1 or ?source=designer.')
+      setError(t('noSource'))
     }
-  }, [])
+  }, [t])
 
   if (error) {
     return (
       <div style={{ padding: 24, color: '#c00' }}>
-        <strong>Error:</strong> {error}
+        <strong>{t('error')}:</strong> {error}
       </div>
     )
   }
 
   if (!report) {
-    return <div style={{ padding: 24, color: '#555' }}>Loading report...</div>
+    return <div style={{ padding: 24, color: '#555' }}>{t('loadingReport')}</div>
   }
 
   return (
     <div style={{ height: '100vh' }}>
-      <ReportViewer report={report} data={data} />
+      <ReportViewer report={report} data={data} locale={locale} />
     </div>
   )
 }

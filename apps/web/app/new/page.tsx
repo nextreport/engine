@@ -2,13 +2,14 @@
 
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
+import { useI18n, type MessageKey } from '../i18n'
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 
 interface Template {
   id: string | null
-  name: string
-  description: string
+  nameKey: MessageKey
+  descriptionKey: MessageKey
   icon: string
 }
 
@@ -19,20 +20,20 @@ type DataOption = 'sample' | 'custom'
 const TEMPLATES: Template[] = [
   {
     id: 'invoice-v1',
-    name: 'Invoice',
-    description: 'Professional invoice template with header, line items, and totals',
+    nameKey: 'invoice',
+    descriptionKey: 'invoiceDescription',
     icon: '🧾',
   },
   {
     id: 'simple-list-v1',
-    name: 'Simple List',
-    description: 'Clean tabular list report for data display',
+    nameKey: 'simpleList',
+    descriptionKey: 'simpleListDescription',
     icon: '📋',
   },
   {
     id: null,
-    name: 'Blank Report',
-    description: 'Start from scratch with empty bands',
+    nameKey: 'blankReport',
+    descriptionKey: 'blankDescription',
     icon: '📄',
   },
 ]
@@ -40,7 +41,8 @@ const TEMPLATES: Template[] = [
 // ─── Step Indicator ──────────────────────────────────────────────────────────
 
 function StepIndicator({ current }: { current: number }) {
-  const steps = ['Choose Template', 'Connect Data', 'Ready']
+  const { t } = useI18n()
+  const steps = [t('chooseTemplate'), t('connectData'), t('ready')]
   return (
     <div className="flex items-center justify-center mb-10">
       {steps.map((label, i) => {
@@ -112,18 +114,19 @@ function StepChooseTemplate({
   onSelect: (t: Template) => void
   onNext: () => void
 }) {
+  const { t } = useI18n()
   return (
     <div>
-      <h2 className="text-xl font-semibold text-gray-800 mb-1">Choose a Template</h2>
-      <p className="text-sm text-gray-500 mb-6">Pick the template that best fits your report.</p>
+      <h2 className="text-xl font-semibold text-gray-800 mb-1">{t('chooseTitle')}</h2>
+      <p className="text-sm text-gray-500 mb-6">{t('chooseHelp')}</p>
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-        {TEMPLATES.map((t) => {
-          const isSelected = selected?.name === t.name
+        {TEMPLATES.map((templateOption) => {
+          const isSelected = selected?.id === templateOption.id
           return (
             <button
-              key={t.name}
-              onClick={() => onSelect(t)}
+              key={templateOption.nameKey}
+              onClick={() => onSelect(templateOption)}
               className={[
                 'relative text-left rounded-xl border-2 p-5 transition-all duration-150 focus:outline-none',
                 'hover:shadow-md hover:-translate-y-0.5',
@@ -145,9 +148,11 @@ function StepChooseTemplate({
                   </svg>
                 </span>
               )}
-              <div className="text-3xl mb-3">{t.icon}</div>
-              <div className="font-semibold text-gray-800 mb-1">{t.name}</div>
-              <div className="text-xs text-gray-500 leading-relaxed">{t.description}</div>
+              <div className="text-3xl mb-3">{templateOption.icon}</div>
+              <div className="font-semibold text-gray-800 mb-1">{t(templateOption.nameKey)}</div>
+              <div className="text-xs text-gray-500 leading-relaxed">
+                {t(templateOption.descriptionKey)}
+              </div>
             </button>
           )
         })}
@@ -164,7 +169,7 @@ function StepChooseTemplate({
               : 'bg-gray-100 text-gray-400 cursor-not-allowed',
           ].join(' ')}
         >
-          Next →
+          {t('next')}
         </button>
       </div>
     </div>
@@ -190,6 +195,7 @@ function StepConnectData({
   onBack: () => void
   onNext: () => void
 }) {
+  const { t } = useI18n()
   const isBlank = template.id === null
   const [jsonError, setJsonError] = useState<string | null>(null)
 
@@ -199,7 +205,7 @@ function StepConnectData({
         JSON.parse(customJson)
         setJsonError(null)
       } catch {
-        setJsonError('Invalid JSON — please check your input.')
+        setJsonError(t('invalidJson'))
         return
       }
     }
@@ -211,10 +217,9 @@ function StepConnectData({
 
   return (
     <div>
-      <h2 className="text-xl font-semibold text-gray-800 mb-1">Connect Data</h2>
+      <h2 className="text-xl font-semibold text-gray-800 mb-1">{t('connectData')}</h2>
       <p className="text-sm text-gray-500 mb-6">
-        Choose how to supply data for{' '}
-        <span className="font-medium text-gray-700">{template.name}</span>.
+        {t('connectHelp')} <span className="font-medium text-gray-700">{t(template.nameKey)}</span>.
       </p>
 
       <div className="space-y-3">
@@ -245,10 +250,8 @@ function StepConnectData({
                 )}
               </div>
               <div>
-                <div className="font-medium text-gray-800 text-sm">Use sample data</div>
-                <div className="text-xs text-gray-500 mt-0.5">
-                  Loads the template&apos;s built-in sample dataset — perfect for a quick preview.
-                </div>
+                <div className="font-medium text-gray-800 text-sm">{t('useSample')}</div>
+                <div className="text-xs text-gray-500 mt-0.5">{t('sampleHelp')}</div>
               </div>
             </div>
           </button>
@@ -277,10 +280,8 @@ function StepConnectData({
               )}
             </div>
             <div className="flex-1">
-              <div className="font-medium text-gray-800 text-sm">Paste custom JSON</div>
-              <div className="text-xs text-gray-500 mt-0.5">
-                Supply your own JSON data object to use with the report.
-              </div>
+              <div className="font-medium text-gray-800 text-sm">{t('pasteJson')}</div>
+              <div className="text-xs text-gray-500 mt-0.5">{t('customHelp')}</div>
             </div>
           </div>
         </button>
@@ -332,7 +333,7 @@ function StepConnectData({
           onClick={onBack}
           className="px-5 py-2.5 rounded-lg text-sm font-medium text-gray-600 hover:text-gray-900 hover:bg-gray-100 transition-colors"
         >
-          ← Back
+          {t('back')}
         </button>
         <button
           onClick={handleNext}
@@ -344,7 +345,7 @@ function StepConnectData({
               : 'bg-gray-100 text-gray-400 cursor-not-allowed',
           ].join(' ')}
         >
-          Next →
+          {t('next')}
         </button>
       </div>
     </div>
@@ -364,6 +365,7 @@ function StepReady({
   customJson: string
   onBack: () => void
 }) {
+  const { t } = useI18n()
   const router = useRouter()
 
   const openDesigner = () => {
@@ -397,7 +399,7 @@ function StepReady({
     }
   }
 
-  const dataLabel = dataOption === 'sample' ? 'Template sample data' : 'Custom JSON data'
+  const dataLabel = dataOption === 'sample' ? t('sampleData') : t('customData')
 
   return (
     <div>
@@ -413,26 +415,26 @@ function StepReady({
             <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
           </svg>
         </div>
-        <h2 className="text-xl font-semibold text-gray-800">You&apos;re all set!</h2>
-        <p className="text-sm text-gray-500 mt-1">Review your choices and open the report.</p>
+        <h2 className="text-xl font-semibold text-gray-800">{t('allSet')}</h2>
+        <p className="text-sm text-gray-500 mt-1">{t('review')}</p>
       </div>
 
       {/* Summary card */}
       <div className="rounded-xl border border-gray-200 bg-gray-50 divide-y divide-gray-100 mb-8 overflow-hidden">
         <div className="flex items-center justify-between px-5 py-3.5">
-          <span className="text-sm text-gray-500 font-medium">Template</span>
+          <span className="text-sm text-gray-500 font-medium">{t('template')}</span>
           <div className="flex items-center gap-2">
             <span className="text-lg">{template.icon}</span>
-            <span className="text-sm font-semibold text-gray-800">{template.name}</span>
+            <span className="text-sm font-semibold text-gray-800">{t(template.nameKey)}</span>
           </div>
         </div>
         <div className="flex items-center justify-between px-5 py-3.5">
-          <span className="text-sm text-gray-500 font-medium">Data source</span>
+          <span className="text-sm text-gray-500 font-medium">{t('dataSource')}</span>
           <span className="text-sm font-semibold text-gray-800">{dataLabel}</span>
         </div>
         {dataOption === 'custom' && customJson.trim() && (
           <div className="px-5 py-3 bg-white">
-            <div className="text-xs font-mono text-gray-400 mb-1.5">Preview</div>
+            <div className="text-xs font-mono text-gray-400 mb-1.5">{t('preview')}</div>
             <pre className="text-xs text-gray-600 font-mono bg-gray-50 rounded-lg p-3 max-h-28 overflow-auto border border-gray-100 whitespace-pre-wrap break-all">
               {customJson.trim().slice(0, 300)}
               {customJson.trim().length > 300 && '…'}
@@ -460,8 +462,8 @@ function StepReady({
               d="M15.232 5.232l3.536 3.536M9 13l6.586-6.586a2 2 0 112.828 2.828L11.828 15.828a2 2 0 01-1.414.586H8v-2.414a2 2 0 01.586-1.414z"
             />
           </svg>
-          <span className="font-semibold text-sm">Open Designer</span>
-          <span className="text-xs text-blue-100">Edit &amp; customize</span>
+          <span className="font-semibold text-sm">{t('openDesigner')}</span>
+          <span className="text-xs text-blue-100">{t('editCustomize')}</span>
         </button>
 
         <button
@@ -486,8 +488,8 @@ function StepReady({
               d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"
             />
           </svg>
-          <span className="font-semibold text-sm">Open Viewer</span>
-          <span className="text-xs text-gray-400">Preview output</span>
+          <span className="font-semibold text-sm">{t('openViewer')}</span>
+          <span className="text-xs text-gray-400">{t('previewOutput')}</span>
         </button>
       </div>
 
@@ -496,7 +498,7 @@ function StepReady({
           onClick={onBack}
           className="px-5 py-2.5 rounded-lg text-sm font-medium text-gray-600 hover:text-gray-900 hover:bg-gray-100 transition-colors"
         >
-          ← Back
+          {t('back')}
         </button>
       </div>
     </div>
@@ -506,6 +508,7 @@ function StepReady({
 // ─── Main Wizard Page ─────────────────────────────────────────────────────────
 
 export default function NewReportPage() {
+  const { t } = useI18n()
   const [step, setStep] = useState(1)
   const [selectedTemplate, setSelectedTemplate] = useState<Template | null>(null)
   const [dataOption, setDataOption] = useState<DataOption>('sample')
@@ -547,7 +550,7 @@ export default function NewReportPage() {
             <span className="font-semibold text-sm">NextReport</span>
           </a>
           <span className="text-xs text-gray-400 font-medium tracking-wide uppercase">
-            New Report
+            {t('newReport')}
           </span>
         </div>
       </header>
@@ -590,9 +593,7 @@ export default function NewReportPage() {
           </div>
 
           {/* Footer hint */}
-          <p className="text-center text-xs text-gray-400 mt-6">
-            You can change the template or data later in the designer.
-          </p>
+          <p className="text-center text-xs text-gray-400 mt-6">{t('changeLater')}</p>
         </div>
       </main>
     </div>

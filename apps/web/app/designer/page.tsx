@@ -1,8 +1,10 @@
 'use client'
 import { useEffect } from 'react'
 import { Designer, useDesignerStore } from '@nextreport/ui-designer'
+import { useI18n } from '../i18n'
 
 export default function DesignerPage() {
+  const { locale } = useI18n()
   useEffect(() => {
     const params = new URLSearchParams(window.location.search)
     const templateId = params.get('template')
@@ -19,5 +21,5 @@ export default function DesignerPage() {
       })
   }, [])
 
-  return <Designer />
+  return <Designer locale={locale} />
 }

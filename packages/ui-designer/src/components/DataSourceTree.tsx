@@ -1,5 +1,6 @@
 import React, { useState } from 'react'
 import { useDesignerStore } from '../store/index.js'
+import { useDesignerI18n } from '../i18n.js'
 
 type FieldType = 'string' | 'number' | 'boolean' | 'object' | 'array' | 'null' | 'unknown'
 
@@ -166,6 +167,7 @@ function FieldRow({ node, depth }: FieldRowProps) {
 }
 
 export function DataSourceTree() {
+  const t = useDesignerI18n()
   const sampleData = useDesignerStore((s) => s.sampleData)
   const [collapsed, setCollapsed] = useState(false)
 
@@ -195,18 +197,16 @@ export function DataSourceTree() {
       <div
         style={labelStyle}
         onClick={() => setCollapsed((v) => !v)}
-        title={collapsed ? 'Expand data source' : 'Collapse data source'}
+        title={collapsed ? t('expandData') : t('collapseData')}
       >
-        <span>Data Fields</span>
+        <span>{t('dataFields')}</span>
         <span style={{ fontSize: 9, color: '#555' }}>{collapsed ? '▶' : '▼'}</span>
       </div>
 
       {!collapsed && (
         <div style={{ paddingBottom: 8 }}>
           {!hasData && (
-            <div style={{ fontSize: 11, color: '#555', padding: '0 12px 8px' }}>
-              No sample data loaded
-            </div>
+            <div style={{ fontSize: 11, color: '#555', padding: '0 12px 8px' }}>{t('noData')}</div>
           )}
           {fields.map((node) => (
             <FieldRow key={node.key} node={node} depth={0} />

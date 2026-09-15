@@ -1,6 +1,18 @@
 import React, { useState } from 'react'
 import { useDesignerStore } from '../store/index.js'
 import type { BandType } from '@nextreport/schema'
+import { useDesignerI18n } from '../i18n.js'
+
+const BAND_MESSAGE_KEYS = {
+  header: 'header',
+  detail: 'detail',
+  footer: 'footer',
+  custom: 'custom',
+  'group-header': 'groupHeader',
+  'group-footer': 'groupFooter',
+  'page-header': 'pageHeader',
+  'page-footer': 'pageFooter',
+} as const
 
 const BAND_COLORS: Record<string, string> = {
   header: '#4caf50',
@@ -23,6 +35,7 @@ const BAND_TYPES: BandType[] = [
 ]
 
 export function BandManager() {
+  const t = useDesignerI18n()
   const report = useDesignerStore((s) => s.report)
   const selectedBandIndex = useDesignerStore((s) => s.selectedBandIndex)
   const selectBand = useDesignerStore((s) => s.selectBand)
@@ -90,8 +103,8 @@ export function BandManager() {
   return (
     <div style={sectionStyle}>
       <div style={labelStyle}>
-        <span>Bands</span>
-        <button style={addBtnStyle} onClick={() => setAddOpen((v) => !v)} title="Add band">
+        <span>{t('bands')}</span>
+        <button style={addBtnStyle} onClick={() => setAddOpen((v) => !v)} title={t('addBand')}>
           +
         </button>
       </div>
@@ -129,7 +142,7 @@ export function BandManager() {
                   marginRight: 6,
                 }}
               />
-              {type.charAt(0).toUpperCase() + type.slice(1)}
+              {t(BAND_MESSAGE_KEYS[type])}
             </button>
           ))}
         </div>
@@ -170,9 +183,9 @@ export function BandManager() {
 
               {/* Band info */}
               <span style={{ flex: 1, fontSize: 12, color: isSelected ? '#fff' : '#ccc' }}>
-                {band.type.charAt(0).toUpperCase() + band.type.slice(1)}
+                {t(BAND_MESSAGE_KEYS[band.type])}
                 <span style={{ color: '#666', fontSize: 10, marginLeft: 6 }}>
-                  {band.height}pt · {band.components.length} comp
+                  {band.height}pt · {band.components.length} {t('compAbbr')}
                 </span>
               </span>
 
@@ -188,7 +201,7 @@ export function BandManager() {
                   padding: '0 2px',
                   lineHeight: 1,
                 }}
-                title="Remove band"
+                title={t('removeBand')}
               >
                 ×
               </button>
@@ -197,9 +210,7 @@ export function BandManager() {
         })}
 
         {report.bands.length === 0 && (
-          <div style={{ fontSize: 11, color: '#555', paddingTop: 4 }}>
-            No bands. Click + to add.
-          </div>
+          <div style={{ fontSize: 11, color: '#555', paddingTop: 4 }}>{t('noBands')}</div>
         )}
       </div>
     </div>

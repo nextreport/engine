@@ -1,21 +1,22 @@
 import React from 'react'
 import { useDesignerStore } from '../store/index.js'
 import type { Component } from '@nextreport/schema'
+import { useDesignerI18n, type DesignerMessageKey } from '../i18n.js'
 
 interface ToolItem {
-  label: string
+  label: DesignerMessageKey
   icon: string
-  factory: () => Component
+  factory: (t: (key: DesignerMessageKey) => string) => Component
 }
 
 const TOOLS: ToolItem[] = [
   {
-    label: 'Text',
+    label: 'text',
     icon: 'T',
-    factory: () => ({
+    factory: (t) => ({
       type: 'text',
       position: { x: 10, y: 5, width: 150, height: 25 },
-      content: 'New Text',
+      content: t('newText'),
       fontSize: 12,
       fontWeight: 'normal',
       color: '#000000',
@@ -23,7 +24,7 @@ const TOOLS: ToolItem[] = [
     }),
   },
   {
-    label: 'Table',
+    label: 'table',
     icon: '#',
     factory: () => ({
       type: 'table',
@@ -33,7 +34,7 @@ const TOOLS: ToolItem[] = [
     }),
   },
   {
-    label: 'Image',
+    label: 'image',
     icon: '\u{1F5BC}',
     factory: () => ({
       type: 'image',
@@ -44,7 +45,7 @@ const TOOLS: ToolItem[] = [
     }),
   },
   {
-    label: 'Barcode',
+    label: 'barcode',
     icon: '\u{2588}',
     factory: () => ({
       type: 'barcode',
@@ -58,6 +59,7 @@ const TOOLS: ToolItem[] = [
 ]
 
 export function Toolbox() {
+  const t = useDesignerI18n()
   const selectedBandIndex = useDesignerStore((s) => s.selectedBandIndex)
   const addComponent = useDesignerStore((s) => s.addComponent)
   const pushHistory = useDesignerStore((s) => s.pushHistory)
@@ -67,11 +69,11 @@ export function Toolbox() {
   const handleAdd = (tool: ToolItem) => {
     if (selectedBandIndex === null) return
     pushHistory()
-    addComponent(selectedBandIndex, tool.factory())
+    addComponent(selectedBandIndex, tool.factory(t))
   }
 
   const handleDragStart = (e: React.DragEvent, tool: ToolItem) => {
-    e.dataTransfer.setData('application/nextreport-component', JSON.stringify(tool.factory()))
+    e.dataTransfer.setData('application/nextreport-component', JSON.stringify(tool.factory(t)))
     e.dataTransfer.effectAllowed = 'copy'
   }
 
@@ -108,9 +110,9 @@ export function Toolbox() {
 
   return (
     <div style={sectionStyle}>
-      <div style={labelStyle}>Components</div>
+      <div style={labelStyle}>{t('components')}</div>
       {disabled && (
-        <div style={{ fontSize: 11, color: '#666', marginBottom: 8 }}>Select a band first</div>
+        <div style={{ fontSize: 11, color: '#666', marginBottom: 8 }}>{t('selectBand')}</div>
       )}
       {TOOLS.map((tool) => (
         <button
@@ -122,7 +124,7 @@ export function Toolbox() {
           onDragStart={(e) => handleDragStart(e, tool)}
         >
           <span style={{ fontSize: 14 }}>{tool.icon}</span>
-          {tool.label}
+          {t(tool.label)}
         </button>
       ))}
     </div>

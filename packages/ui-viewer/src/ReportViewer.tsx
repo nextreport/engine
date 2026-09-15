@@ -3,14 +3,22 @@ import { useState, useMemo } from 'react'
 import { renderReport } from '@nextreport/engine-core'
 import { renderToHtml } from '@nextreport/renderer-html'
 import type { Report } from '@nextreport/schema'
+import { viewerMessages, type ViewerLocale } from './i18n.js'
 
 interface ReportViewerProps {
   report: Report
   data: Record<string, unknown>
   mode?: 'read-only' | 'print' | 'embedded'
+  locale?: ViewerLocale
 }
 
-export function ReportViewer({ report, data, mode = 'read-only' }: ReportViewerProps) {
+export function ReportViewer({
+  report,
+  data,
+  mode = 'read-only',
+  locale = 'en',
+}: ReportViewerProps) {
+  const t = viewerMessages[locale] ?? viewerMessages.en
   const [currentPage, setCurrentPage] = useState(1)
 
   // HTML is generated entirely by our own renderer — not from user input.
@@ -24,9 +32,9 @@ export function ReportViewer({ report, data, mode = 'read-only' }: ReportViewerP
       })
       return { html: htmlOutput, totalPages: ir.metadata.totalPages }
     } catch (error) {
-      return { html: `<p style="color:red">Render error: ${error}</p>`, totalPages: 0 }
+      return { html: `<p style="color:red">${t.renderError}: ${error}</p>`, totalPages: 0 }
     }
-  }, [report, data])
+  }, [report, data, t.renderError])
 
   const handlePrint = () => window.print()
 
@@ -48,7 +56,7 @@ export function ReportViewer({ report, data, mode = 'read-only' }: ReportViewerP
       a.click()
       URL.revokeObjectURL(url)
     } catch (error) {
-      alert(`PDF export failed: ${error}`)
+      alert(`${t.exportError}: ${error}`)
     }
   }
 
@@ -97,25 +105,25 @@ export function ReportViewer({ report, data, mode = 'read-only' }: ReportViewerP
               onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
               disabled={currentPage <= 1}
             >
-              Prev
+              {t.prev}
             </button>
             <span style={{ fontSize: 13, color: '#555' }}>
-              Page {currentPage} of {totalPages}
+              {t.page} {currentPage} {t.of} {totalPages}
             </span>
             <button
               style={currentPage >= totalPages ? btnDisabledStyle : btnStyle}
               onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
               disabled={currentPage >= totalPages}
             >
-              Next
+              {t.next}
             </button>
           </div>
           <div style={{ display: 'flex', gap: 8 }}>
             <button style={btnStyle} onClick={handlePrint}>
-              Print
+              {t.print}
             </button>
             <button style={accentBtnStyle} onClick={handleExportPdf}>
-              Export PDF
+              {t.exportPdf}
             </button>
           </div>
         </div>

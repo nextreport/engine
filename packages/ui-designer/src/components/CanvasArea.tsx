@@ -7,6 +7,18 @@ import type {
   BarcodeComponent,
 } from '@nextreport/schema'
 import type { ResolvedElement } from '@nextreport/engine-core'
+import { useDesignerI18n } from '../i18n.js'
+
+const BAND_MESSAGE_KEYS = {
+  header: 'header',
+  detail: 'detail',
+  footer: 'footer',
+  custom: 'custom',
+  'group-header': 'groupHeader',
+  'group-footer': 'groupFooter',
+  'page-header': 'pageHeader',
+  'page-footer': 'pageFooter',
+} as const
 
 const BAND_COLORS: Record<string, string> = {
   header: '#4caf50',
@@ -56,6 +68,7 @@ function buildResolvedMap(
 const RESIZE_HANDLE_SIZE = 8
 
 export function CanvasArea() {
+  const t = useDesignerI18n()
   const report = useDesignerStore((s) => s.report)
   const sampleData = useDesignerStore((s) => s.sampleData)
   const selectedBandIndex = useDesignerStore((s) => s.selectedBandIndex)
@@ -443,7 +456,7 @@ export function CanvasArea() {
                   opacity: 0.7,
                 }}
               >
-                {band.type}
+                {t(BAND_MESSAGE_KEYS[band.type])}
               </div>
 
               {/* Components */}
@@ -509,7 +522,7 @@ export function CanvasArea() {
                               pointerEvents: 'none',
                             }}
                           >
-                            [Table: {tc.dataBinding || 'no binding'}]
+                            [{t('table')}: {tc.dataBinding || t('noBinding')}]
                           </span>
                         )
                       })()}
@@ -552,7 +565,7 @@ export function CanvasArea() {
                               pointerEvents: 'none',
                             }}
                           >
-                            [{bc.format === 'qr' ? 'QR' : 'Code128'}: {bc.value || 'no value'}]
+                            [{bc.format === 'qr' ? 'QR' : 'Code128'}: {bc.value || t('noValue')}]
                           </span>
                         )
                       })()}

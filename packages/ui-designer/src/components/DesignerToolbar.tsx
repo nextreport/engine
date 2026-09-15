@@ -1,5 +1,6 @@
 import React, { useState } from 'react'
 import { useDesignerStore } from '../store/index.js'
+import { useDesignerI18n } from '../i18n.js'
 
 interface DesignerToolbarProps {
   showPreview: boolean
@@ -7,6 +8,7 @@ interface DesignerToolbarProps {
 }
 
 export function DesignerToolbar({ showPreview, togglePreview }: DesignerToolbarProps) {
+  const t = useDesignerI18n()
   const canUndo = useDesignerStore((s) => s.canUndo)
   const canRedo = useDesignerStore((s) => s.canRedo)
   const undo = useDesignerStore((s) => s.undo)
@@ -49,7 +51,7 @@ export function DesignerToolbar({ showPreview, togglePreview }: DesignerToolbarP
   }
 
   const handleSave = async () => {
-    const name = prompt('Template name:')
+    const name = prompt(t('templateName'))
     if (!name) return
 
     setSaving(true)
@@ -62,7 +64,7 @@ export function DesignerToolbar({ showPreview, togglePreview }: DesignerToolbarP
       })
       if (res.ok) {
         const data = await res.json()
-        alert(`Saved as: ${data.meta.name} (${data.meta.id})`)
+        alert(`${t('savedAs')} ${data.meta.name} (${data.meta.id})`)
       }
     } catch {
       // Save failed
@@ -78,7 +80,7 @@ export function DesignerToolbar({ showPreview, togglePreview }: DesignerToolbarP
       if (!res.ok) return
       const { templates } = await res.json()
       if (!templates?.length) {
-        alert('No saved templates found')
+        alert(t('noTemplates'))
         return
       }
 
@@ -88,7 +90,7 @@ export function DesignerToolbar({ showPreview, togglePreview }: DesignerToolbarP
             `${i + 1}. ${t.name} (${t.id.slice(0, 8)}...)`,
         )
         .join('\n')
-      const choice = prompt(`Select template (enter number):\n\n${list}`)
+      const choice = prompt(`${t('selectTemplate')}\n\n${list}`)
       if (!choice) return
 
       const idx = parseInt(choice, 10) - 1
@@ -181,26 +183,26 @@ export function DesignerToolbar({ showPreview, togglePreview }: DesignerToolbarP
           style={canUndo ? btnStyle : disabledBtnStyle}
           disabled={!canUndo}
           onClick={undo}
-          title="Undo (Ctrl+Z)"
+          title={`${t('undo')} (Ctrl+Z)`}
         >
-          &#8617; Undo
+          &#8617; {t('undo')}
         </button>
         <button
           style={canRedo ? btnStyle : disabledBtnStyle}
           disabled={!canRedo}
           onClick={redo}
-          title="Redo (Ctrl+Y)"
+          title={`${t('redo')} (Ctrl+Y)`}
         >
-          Redo &#8618;
+          {t('redo')} &#8618;
         </button>
         <div style={{ width: 1, height: 20, background: '#3d3d5c', margin: '0 4px' }} />
-        <button style={btnStyle} onClick={decreaseZoom} title="Zoom out">
+        <button style={btnStyle} onClick={decreaseZoom} title={t('zoomOut')}>
           &minus;
         </button>
         <span style={{ color: '#ccc', fontSize: 13, minWidth: 50, textAlign: 'center' }}>
           {Math.round(zoom * 100)}%
         </span>
-        <button style={btnStyle} onClick={increaseZoom} title="Zoom in">
+        <button style={btnStyle} onClick={increaseZoom} title={t('zoomIn')}>
           +
         </button>
       </div>
@@ -208,31 +210,27 @@ export function DesignerToolbar({ showPreview, togglePreview }: DesignerToolbarP
       {/* Right: Save / Load / Preview / Export */}
       <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
         <button style={accentBtnStyle} onClick={handleSave} disabled={saving}>
-          {saving ? 'Saving...' : 'Save'}
+          {saving ? t('saving') : t('save')}
         </button>
         <button style={btnStyle} onClick={handleLoad} disabled={loading}>
-          {loading ? 'Loading...' : 'Load'}
+          {loading ? t('loading') : t('load')}
         </button>
         <div style={{ width: 1, height: 20, background: '#3d3d5c', margin: '0 2px' }} />
         <button style={btnStyle} onClick={handleExportJson}>
-          Export JSON
+          {t('exportJson')}
         </button>
         <button style={secondaryBtnStyle} onClick={handleImportJson}>
-          Import
+          {t('import')}
         </button>
         <button
           style={showPreview ? activePreviewBtnStyle : accentBtnStyle}
           onClick={togglePreview}
-          title={showPreview ? 'Hide live preview panel' : 'Show live preview panel'}
+          title={showPreview ? t('hidePreviewTitle') : t('showPreviewTitle')}
         >
-          {showPreview ? 'Hide Preview' : 'Preview'}
+          {showPreview ? t('hidePreview') : t('preview')}
         </button>
-        <button
-          style={secondaryBtnStyle}
-          onClick={handleOpenViewer}
-          title="Open full-page viewer in new tab"
-        >
-          Open Viewer
+        <button style={secondaryBtnStyle} onClick={handleOpenViewer} title={t('openViewerTitle')}>
+          {t('openViewer')}
         </button>
       </div>
     </div>
